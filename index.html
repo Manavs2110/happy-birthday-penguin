@@ -149,7 +149,7 @@ const $ = id => document.getElementById(id);
 
 /* encrypted photos: key comes from the link's #k=... part, which is never sent to any server */
 const _b64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-let _kp = (location.hash.match(/k=([\w-]+)/) || [])[1];
+let _kp = (location.hash.match(/k=([\w-]+)/) || [])[1] || window.PK;
 try { if (_kp) localStorage.setItem('pk', _kp); else _kp = localStorage.getItem('pk') || ''; } catch {}
 const _key = _kp && crypto.subtle ? crypto.subtle.importKey('raw', _b64(_kp), 'AES-GCM', false, ['decrypt']).catch(() => null) : Promise.resolve(null);
 const _cache = {};

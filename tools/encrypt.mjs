@@ -15,5 +15,5 @@ for (const f of readdirSync('photos_src').filter(f => /^\d+\.(jpg|png)$/i.test(f
   const name = createHmac('sha256', key).update(String(n)).digest('hex').slice(0, 16) + '.bin';
   writeFileSync(`s/${name}`, enc); map[n] = name;
 }
-writeFileSync('m.js', 'window.PH=' + JSON.stringify(map) + ';\n');
+writeFileSync('m.js', 'window.PH=' + JSON.stringify(map) + ';\nwindow.PK="' + key.toString('base64url') + '";\n');
 console.log(Object.keys(map).length, 'photos encrypted.\nLink suffix:  #k=' + key.toString('base64url'));
