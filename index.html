@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pls accept the gift 🐧</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Gochi+Hand&family=Poppins:wght@600&family=Sniglet:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root{--wine:#9b1239;--red:#b80f1b;--lav:#f4eaff}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100dvh;overflow:hidden;font-family:'Fredoka',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+  canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:99}
+  img{-webkit-user-drag:none;user-select:none}
+
+  .page{position:fixed;inset:0;height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;
+        padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:hidden}
+  .page.on{display:flex;animation:in .5s ease}
+  @keyframes in{from{opacity:0;transform:scale(.96)}}
+  .p1,.p2{background:#fff url(assets/9e9b8cc3eaf7adce5e72be61231830c7.png) center/cover no-repeat}
+  .p3{background:var(--lav) url(assets/7a359843a349610fef48576d3effec92.png) center/cover no-repeat}
+
+  /* page 1 */
+  .ask{font-family:'Sniglet',sans-serif;font-size:clamp(1.9rem,6.5vw,4.6rem);line-height:1.1;letter-spacing:.04em;transform:rotate(-2deg);max-width:94vw}
+  #pg1{width:clamp(170px,28vw,280px)}
+  .btns{display:flex;gap:clamp(20px,4vw,44px);height:96px;align-items:center}
+  .pill{font-family:'Sniglet',sans-serif;font-size:2rem;color:#fff;background:var(--red);border:0;border-radius:999px;padding:4px 32px;min-height:56px;min-width:110px;
+        cursor:pointer;box-shadow:0 5px 0 #7d0a12;text-decoration:underline}
+  #no{position:relative;transition:transform .25s cubic-bezier(.3,1.4,.5,1);z-index:5}
+  #yes{transition:transform .2s}
+  .hint{opacity:0;font-size:1rem;color:var(--wine);transition:opacity .3s;height:1.2em}
+
+  /* page 2 */
+  .title2{font-size:clamp(2rem,5vw,3.4rem);color:var(--wine);font-weight:700;font-family:'Gochi Hand',cursive}
+  .sub2{font-family:'Gochi Hand',cursive;font-size:clamp(1.4rem,3.5vw,2.3rem);color:var(--wine)}
+  .row{display:flex;gap:clamp(8px,5vw,70px);align-items:flex-end;justify-content:center;width:100%}
+  .peng{position:relative;width:clamp(90px,26vw,230px);cursor:pointer;transition:transform .2s;animation:bob 2.4s ease-in-out infinite}
+  .peng:nth-child(2){animation-delay:.4s}.peng:nth-child(3){animation-delay:.8s}
+  .peng:active{transform:scale(1.08)}
+  .peng img.b{width:100%;display:block}
+  .peng img.g{position:absolute;left:19%;top:44%;width:62%}
+  @keyframes bob{50%{transform:translateY(-10px)}}
+  .peng.shake{animation:shake .5s}
+  @keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+
+  /* page 3 */
+  .title3{width:min(640px,86vw)}
+  .stage{position:relative;width:min(300px,62vw,36dvh);cursor:pointer}
+  .stage img{width:100%;display:block;animation:bob 3s ease-in-out infinite}
+  .wish{position:absolute;left:-14%;top:-2%;font-family:'Gochi Hand',cursive;font-size:clamp(1.1rem,3.5vw,1.6rem);color:#4a2b3a;transform:rotate(-42deg);letter-spacing:.06em;white-space:nowrap}
+  .deco{position:fixed;user-select:none;pointer-events:none}
+  .gifts{position:fixed;right:-2vw;bottom:-1dvh;width:clamp(150px,34vw,380px);opacity:.28;transition:opacity .6s,transform .6s}
+  .gifts.open{opacity:1;transform:scale(1.08) rotate(-2deg)}
+  .heart{position:fixed;right:3vw;top:42%;width:92px;height:84px;border:0;cursor:pointer;background:#f9c9c9;color:#7d3a3a;font:700 .85rem 'Poppins',sans-serif;
+         text-decoration:underline;clip-path:path('M46 82 C-20 40 8 -6 46 22 C84 -6 112 40 46 82Z');filter:drop-shadow(0 6px 0 #e8a9a9);animation:bob 1.6s infinite}
+
+  /* popup (penguin message / gift note) */
+  .note{position:fixed;inset:0;display:none;place-items:center;background:#0006;z-index:60;padding:16px}
+  .note.on{display:grid;animation:in .3s}
+  .note .card{background:#fff;border-radius:26px;padding:24px 24px 28px;max-width:min(520px,92vw);max-height:92dvh;overflow:auto;font-size:1.15rem;line-height:1.6;color:#5a1a33;box-shadow:0 20px 60px #0004}
+  .note h3{font-family:'Gochi Hand',cursive;font-size:2.1rem;color:#e0245e;margin-bottom:8px}
+  .car{position:relative;margin-bottom:12px;display:none}
+  .note img.ph{width:100%;height:min(52dvh,440px);object-fit:contain;background:#fbeef3;border-radius:16px;display:block}
+  .arr{position:absolute;top:calc(50% - 22px);width:44px;height:44px;border:0;border-radius:50%;background:#ffffffd9;color:var(--wine);font-size:2rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0003}
+  .arr.l{left:8px}.arr.r{right:8px}
+  .btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .pill.alt{background:#7b5be0;box-shadow:0 4px 0 #4b33a8}
+  .peng.done img.b{filter:saturate(.6)}
+  .peng.done::after{content:"✓";position:absolute;right:4%;top:2%;width:34px;height:34px;border-radius:50%;background:#2fb67a;color:#fff;font:700 1.2rem/34px system-ui;box-shadow:0 2px 6px #0003}
+  .dots{margin-top:8px;color:#e0245e;letter-spacing:2px;font-size:.8rem}
+  .note .pill{margin-top:16px;font-size:1.2rem;padding:4px 28px;box-shadow:0 4px 0 #7d0a12;min-height:48px}
+
+  @media (max-width:600px){
+    .heart{top:auto;bottom:6dvh;left:5vw;right:auto;width:84px;height:76px;font-size:.8rem}
+    .wish{left:-8%}
+  }
+  @media (max-height:480px) and (orientation:landscape){
+    .page{flex-direction:row;flex-wrap:wrap;gap:2vw}.p1,.p2{flex-direction:column;flex-wrap:nowrap}
+    .ask{font-size:2rem}.btns{height:70px}.pill{font-size:1.4rem;min-height:46px}
+    #pg1{width:90px}.peng{width:20vh}.title3{width:44vh}.stage{width:40vh}.heart{top:auto;bottom:4dvh}
+  }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<!-- PAGE 1 -->
+<div class="page p1 on" id="p1">
+  <div class="ask">PLS ACCEPT THE GIFT</div>
+  <img id="pg1" src="assets/93673d12e6b51c4a78071c8742643253.gif" alt="penguin">
+  <div class="btns">
+    <button class="pill" id="yes">YES</button>
+    <button class="pill" id="no">NO</button>
+  </div>
+  <div class="hint" id="hint">hey! that button is shy 🙈</div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page p2" id="p2">
+  <div class="title2">Choose a penguin</div>
+  <div class="sub2">Each one has something special to say ✨</div>
+  <div class="row" id="row"></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page p3" id="p3">
+  <img class="deco" src="assets/9f1e50539b4cf8c0fddd741b96917b64.svg" style="left:1vw;top:1vh;width:clamp(90px,18vw,200px)" alt="">
+  <img class="deco" src="assets/9f1e50539b4cf8c0fddd741b96917b64.svg" style="right:1vw;top:1vh;width:clamp(90px,18vw,200px);transform:scaleX(-1)" alt="">
+  <img class="deco" src="assets/3088442c5e87a453047a3cce5122a365.png" style="left:min(18vw,200px);top:2vh;width:clamp(60px,11vw,120px)" alt="">
+  <img class="deco" src="assets/72f08e887724b2fef10ab245c724b1fb.svg" style="left:-5vw;bottom:-2vh;width:clamp(130px,30vw,330px)" alt="">
+  <img class="title3" src="assets/f528adeebbc7d1477762b75303b91440.png" alt="Happy Birthday">
+  <div class="stage" id="stage">
+    <div class="wish">MAKE A WISH</div>
+    <img src="assets/1699960b3697dcb0986fddfc9c6ea3e6.svg" alt="penguin with cake">
+  </div>
+  <button class="heart" id="heart">CLICK ME</button>
+  <img class="gifts" id="gifts" src="assets/ad5c5b6a3166b6f5c2c35453b5e7770a.png" alt="gifts">
+</div>
+
+<div class="note" id="note"><div class="card">
+  <div class="car" id="car">
+    <img class="ph" id="nph" alt="">
+    <button class="arr l" id="prev" aria-label="previous">‹</button>
+    <button class="arr r" id="next" aria-label="next">›</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <h3 id="nt"></h3>
+  <p id="nm"></p>
+  <div class="btnrow">
+    <button class="pill" id="close">Yay!</button>
+    <button class="pill alt" id="nextp">Next penguin ➜</button>
+  </div>
+</div></div>
+
+<script src="m.js"></script>
+<script>
+/* ============ EDIT YOUR CONTENT HERE ============ */
+const NAME = new URLSearchParams(location.search).get('name') || 'Eli';   // or hard-code: 'Priya'
+// One entry per penguin. photo: put the file in photos/ (leave '' for no photo).
+const P = n => n;   // photo number; files are encrypted (see tools/encrypt.mjs)
+const PENGUINS = [
+  { photos: [1,2,4,9,10].map(P),   title: 'Happy Birthday, {name}!',  text: 'Wishing you a day full of cake, giggles and everything you love.' },
+  { photos: [5,8,3,12].map(P),   title: 'My favourite memories', text: 'Thank you for every laugh we have shared. Here is to making a lot more.' },
+  { photos: [11,7,13,14].map(P),   title: 'One last thing…',  text: 'You deserve all the good things. Make a wish, then come back for the gifts!' },
+];
+const GIFT_NOTE = { title: 'Your gift 🎁', text: 'Happy Birthday! Hope this year is your best one yet.' };
+/* ================================================== */
+
+const $ = id => document.getElementById(id);
+
+/* encrypted photos: key comes from the link's #k=... part, which is never sent to any server */
+const _b64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+const _kp = (location.hash.match(/k=([\w-]+)/) || [])[1];
+const _key = _kp && crypto.subtle ? crypto.subtle.importKey('raw', _b64(_kp), 'AES-GCM', false, ['decrypt']).catch(() => null) : Promise.resolve(null);
+const _cache = {};
+function loadPhoto(n) {
+  if (typeof n === 'string') return Promise.resolve(n);          // plain url, if you ever use one
+  return _cache[n] ||= (async () => {
+    const key = await _key, f = window.PH && PH[n]; if (!key || !f) return null;
+    try {
+      const buf = new Uint8Array(await (await fetch('s/' + f)).arrayBuffer());
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+      return URL.createObjectURL(new Blob([plain]));
+    } catch { return null; }
+  })();
+}
+if (NAME) document.title = `For ${NAME} 🐧`;
+const show = id => document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
+function popup(t) {
+  $('nt').textContent = t.title.replace('{name}', NAME);
+  $('nm').textContent = t.text.replace('{name}', NAME);
+  $('nextp').style.display = 'none';
+  const list = t.photos || (t.photo ? [t.photo] : []); let i = 0;
+  const ph = $('nph'), car = $('car');
+  car.style.display = list.length ? 'block' : 'none';
+  $('prev').style.display = $('next').style.display = $('dots').style.display = list.length > 1 ? '' : 'none';
+  const render = () => { loadPhoto(list[i]).then(u => { if (u && list[i] !== undefined) ph.src = u; }); $('dots').textContent = list.map((_, k) => k === i ? '●' : '○').join(' '); };
+  $('prev').onclick = () => { i = (i - 1 + list.length) % list.length; render(); };
+  $('next').onclick = () => { i = (i + 1) % list.length; render(); };
+  let sx = null; ph.ontouchstart = e => sx = e.touches[0].clientX;
+  ph.ontouchend = e => { if (sx === null || list.length < 2) return; const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) (d < 0 ? $('next') : $('prev')).click(); sx = null; };
+  if (list.length) render();
+  $('note').classList.add('on');
+}
+
+/* confetti */
+const c = $('fx'), ctx = c.getContext('2d'); let W, H, bits = [];
+const rs = () => { W = c.width = innerWidth; H = c.height = innerHeight; }; addEventListener('resize', rs); rs();
+const cols = ['#e8336f','#ffd166','#8ec9ec','#b79cff','#7ee0b0','#ff9a9a'];
+function burst(x = W/2, y = H/3, n = 120) {
+  for (let i = 0; i < n; i++) { const a = Math.random()*6.28, s = 4 + Math.random()*9;
+    bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,w:6+Math.random()*6,h:4+Math.random()*6,r:0,vr:(Math.random()-.5)*.4,c:cols[i%6],l:150+Math.random()*60}); }
+}
+(function loop(){ ctx.clearRect(0,0,W,H); bits = bits.filter(b => b.l-- > 0);
+  for (const b of bits) { b.vy += .22; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+    ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.r); ctx.fillStyle = b.c; ctx.globalAlpha = Math.min(1,b.l/40); ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h); ctx.restore(); }
+  requestAnimationFrame(loop); })();
+
+/* page 1: NO dodges, stays on screen */
+const no = $('no'); let dodges = 0, ox = 0, oy = 0;
+const dodge = e => {
+  if (e && e.cancelable) e.preventDefault();
+  dodges++;
+  const r = no.getBoundingClientRect(), m = 12;
+  const tx = m + Math.random() * Math.max(0, innerWidth - r.width - 2*m);
+  const ty = m + Math.random() * Math.max(0, innerHeight - r.height - 2*m);
+  ox += tx - r.left; oy += ty - r.top;
+  no.style.transform = `translate(${ox}px,${oy}px) rotate(${(Math.random()-.5)*24}deg)`;
+  $('hint').style.opacity = 1;
+  $('yes').style.transform = `scale(${Math.min(1 + dodges*.1, 1.6)})`;
+};
+no.addEventListener('mouseenter', dodge);
+no.addEventListener('touchstart', dodge, {passive:false});
+no.addEventListener('click', dodge);
+$('yes').onclick = () => { burst(); show('p2'); };
+
+/* page 2: three penguins, each holding a gift */
+const pengEls = [], done = new Set(); let cur = -1;
+const nextUnseen = () => { for (let k = 1; k <= PENGUINS.length; k++) { const j = (cur + k) % PENGUINS.length; if (!done.has(j)) return j; } return -1; };
+function openPeng(i) {
+  cur = i; done.add(i); pengEls[i].classList.add('done');
+  popup(PENGUINS[i]);
+  $('nextp').style.display = '';
+  $('nextp').textContent = done.size === PENGUINS.length ? 'Finish 🎉' : 'Next penguin ➜';
+}
+PENGUINS.forEach((p, i) => {
+  const el = document.createElement('div'); el.className = 'peng';
+  el.innerHTML = '<img class="b" src="assets/53cf05f13bdd63e348a051c911baba7f.png" alt="penguin"><img class="g" src="assets/2df11a77f10a4d8381ed108cefe7691d.png" alt="gift">';
+  el.onclick = () => { el.classList.add('shake'); burst(el.getBoundingClientRect().x + 60, innerHeight/2, 70);
+    setTimeout(() => { el.classList.remove('shake'); openPeng(i); }, 450); };
+  $('row').appendChild(el); pengEls.push(el);
+});
+const finish = () => { $('note').classList.remove('on'); cur = -1; show('p3'); burst(); };
+// Yay! -> back to the penguins (or on to the birthday page once all three are opened)
+$('close').onclick = () => {
+  $('note').classList.remove('on');
+  if (cur >= 0 && $('p2').classList.contains('on') && done.size === PENGUINS.length) finish();
+  cur = cur >= 0 ? cur : -1;
+};
+// Next penguin -> straight to the next unopened one
+$('nextp').onclick = () => { const j = nextUnseen(); if (j < 0) finish(); else { burst(); openPeng(j); } };
+
+/* page 3 */
+$('stage').onclick = () => burst();
+$('heart').onclick = () => { $('gifts').classList.add('open'); burst(innerWidth*.85, innerHeight*.8, 90); cur = -1; popup(GIFT_NOTE); };
+</script>
+</body>
+</html>
