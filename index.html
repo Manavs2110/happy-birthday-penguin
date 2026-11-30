@@ -149,13 +149,14 @@ const $ = id => document.getElementById(id);
 
 /* encrypted photos: key comes from the link's #k=... part, which is never sent to any server */
 const _b64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-const _kp = (location.hash.match(/k=([\w-]+)/) || [])[1];
+let _kp = (location.hash.match(/k=([\w-]+)/) || [])[1];
+try { if (_kp) localStorage.setItem('pk', _kp); else _kp = localStorage.getItem('pk') || ''; } catch {}
 const _key = _kp && crypto.subtle ? crypto.subtle.importKey('raw', _b64(_kp), 'AES-GCM', false, ['decrypt']).catch(() => null) : Promise.resolve(null);
 const _cache = {};
 function loadPhoto(n) {
   if (typeof n === 'string') return Promise.resolve(n);          // plain url, if you ever use one
   return _cache[n] ||= (async () => {
-    const key = await _key, f = window.PH && PH[n]; if (!key || !f) return null;
+    const key = await _key, f = window.PH && PH[n]; if (!key || !f) { $('nt').dataset.nokey = '1'; return null; }
     try {
       const buf = new Uint8Array(await (await fetch('s/' + f)).arrayBuffer());
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
@@ -173,7 +174,7 @@ function popup(t) {
   const ph = $('nph'), car = $('car');
   car.style.display = list.length ? 'block' : 'none';
   $('prev').style.display = $('next').style.display = $('dots').style.display = list.length > 1 ? '' : 'none';
-  const render = () => { loadPhoto(list[i]).then(u => { if (u && list[i] !== undefined) ph.src = u; }); $('dots').textContent = list.map((_, k) => k === i ? '●' : '○').join(' '); };
+  const render = () => { loadPhoto(list[i]).then(u => { if (u) ph.src = u; else $('nm').textContent = 'Photos are locked. Please open the full link you were sent, including the part after the #.'; }); $('dots').textContent = list.map((_, k) => k === i ? '●' : '○').join(' '); };
   $('prev').onclick = () => { i = (i - 1 + list.length) % list.length; render(); };
   $('next').onclick = () => { i = (i + 1) % list.length; render(); };
   let sx = null; ph.ontouchstart = e => sx = e.touches[0].clientX;
