@@ -153,15 +153,20 @@ let _kp = (location.hash.match(/k=([\w-]+)/) || [])[1] || window.PK;
 try { if (_kp) localStorage.setItem('pk', _kp); else _kp = localStorage.getItem('pk') || ''; } catch {}
 const _key = _kp && crypto.subtle ? crypto.subtle.importKey('raw', _b64(_kp), 'AES-GCM', false, ['decrypt']).catch(() => null) : Promise.resolve(null);
 const _cache = {};
+const _load = name => new Promise((ok, no) => {
+  if (window.ENC && ENC[name]) return ok(ENC[name]);
+  const el = document.createElement('script'); el.src = 's/' + name + '.js';
+  el.onload = () => ENC[name] ? ok(ENC[name]) : no(); el.onerror = no; document.head.appendChild(el);
+});
 function loadPhoto(n) {
-  if (typeof n === 'string') return Promise.resolve(n);          // plain url, if you ever use one
+  if (typeof n === 'string') return Promise.resolve(n);
   return _cache[n] ||= (async () => {
-    const key = await _key, f = window.PH && PH[n]; if (!key || !f) { $('nt').dataset.nokey = '1'; return null; }
+    const key = await _key, f = window.PH && PH[n]; if (!key || !f) return null;
     try {
-      const buf = new Uint8Array(await (await fetch('s/' + f)).arrayBuffer());
+      const buf = _b64(await _load(f));
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
-      return URL.createObjectURL(new Blob([plain]));
-    } catch { return null; }
+      return URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' }));
+    } catch (e) { console.warn('photo load failed', e); return null; }
   })();
 }
 if (NAME) document.title = `For ${NAME} 🐧`;
@@ -174,7 +179,7 @@ function popup(t) {
   const ph = $('nph'), car = $('car');
   car.style.display = list.length ? 'block' : 'none';
   $('prev').style.display = $('next').style.display = $('dots').style.display = list.length > 1 ? '' : 'none';
-  const render = () => { loadPhoto(list[i]).then(u => { if (u) ph.src = u; else $('nm').textContent = 'Photos are locked. Please open the full link you were sent, including the part after the #.'; }); $('dots').textContent = list.map((_, k) => k === i ? '●' : '○').join(' '); };
+  const render = () => { loadPhoto(list[i]).then(u => { if (u) ph.src = u; else $('nm').textContent = 'Photos could not be loaded. Please open the website link in Chrome or Safari.'; }); $('dots').textContent = list.map((_, k) => k === i ? '●' : '○').join(' '); };
   $('prev').onclick = () => { i = (i - 1 + list.length) % list.length; render(); };
   $('next').onclick = () => { i = (i + 1) % list.length; render(); };
   let sx = null; ph.ontouchstart = e => sx = e.touches[0].clientX;

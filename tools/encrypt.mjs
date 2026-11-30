@@ -12,8 +12,8 @@ for (const f of readdirSync('photos_src').filter(f => /^\d+\.(jpg|png)$/i.test(f
   const n = parseInt(f, 10);
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key, iv);
   const enc = Buffer.concat([iv, c.update(readFileSync(`photos_src/${f}`)), c.final(), c.getAuthTag()]); // iv | ciphertext | tag
-  const name = createHmac('sha256', key).update(String(n)).digest('hex').slice(0, 16) + '.bin';
-  writeFileSync(`s/${name}`, enc); map[n] = name;
+  const name = createHmac('sha256', key).update(String(n)).digest('hex').slice(0, 16);
+  writeFileSync(`s/${name}.js`, `(window.ENC=window.ENC||{})["${name}"]="${enc.toString('base64')}";\n`); map[n] = name;
 }
 writeFileSync('m.js', 'window.PH=' + JSON.stringify(map) + ';\nwindow.PK="' + key.toString('base64url') + '";\n');
 console.log(Object.keys(map).length, 'photos encrypted.\nLink suffix:  #k=' + key.toString('base64url'));
